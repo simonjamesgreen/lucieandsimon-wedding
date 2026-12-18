@@ -178,8 +178,8 @@
         <label class="inv-label" for="inv-name">Names on the invitation</label>
         <input type="text" id="inv-name" class="inv-input" placeholder="e.g. Jane &amp; John Smith" maxlength="60" autocapitalize="words">
         <p class="inv-greet" id="inv-greet"></p>
-        <label class="inv-label" for="inv-email">Email <span style="opacity:.6;">(for email only)</span></label>
-        <input type="email" id="inv-email" class="inv-input" placeholder="jane@example.com" autocapitalize="off" spellcheck="false" inputmode="email">
+        <label class="inv-label" for="inv-email">Email <span style="opacity:.6;">(for email only; several? separate with commas)</span></label>
+        <input type="text" id="inv-email" class="inv-input" placeholder="jane@example.com, john@example.com" autocapitalize="off" autocomplete="off" spellcheck="false" inputmode="email">
         <div class="inv-actions">
           <button type="button" class="inv-btn primary" id="inv-send-email">Send by email</button>
           <a class="inv-btn wa" id="inv-send-wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
@@ -341,18 +341,32 @@
   function invMsg(text, bad){ var m = document.getElementById('inv-msg'); m.textContent = text; m.style.color = bad ? '#A33A2B' : 'var(--brass-ink, var(--brass))'; }
 
   document.getElementById('inv-send-email').onclick = async function(){
-    var n = invName(), e = document.getElementById('inv-email').value.trim();
+    var n = invName();
+    var list = document.getElementById('inv-email').value.split(/[\s,;]+/).map(function(x){ return x.trim().toLowerCase(); }).filter(Boolean);
+    list = list.filter(function(x, i){ return list.indexOf(x) === i; });
     if (!n) { invMsg('Add the names first.', true); return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)) { invMsg('Please check the email address.', true); return; }
-    var btn = this; btn.disabled = true; invMsg('Sending\u2026');
-    try {
-      var res = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw, name: n, to: e }) });
-      var out = await res.json().catch(function(){ return {}; });
-      if (!res.ok) throw new Error(out.error || 'Couldn\u2019t send just now. Please try again.');
-      invMsg('Sent to ' + e + ' \u2713');
+    if (!list.length) { invMsg('Add an email address.', true); return; }
+    var badOne = list.filter(function(x){ return !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x); })[0];
+    if (badOne) { invMsg('Please check this address: ' + badOne, true); return; }
+    var btn = this; btn.disabled = true;
+    var sent = [], failed = [], lastErr = '';
+    for (var i = 0; i < list.length; i++) {
+      invMsg('Sending' + (list.length > 1 ? ' ' + (i + 1) + ' of ' + list.length : '') + '\u2026');
+      try {
+        var res = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw, name: n, to: list[i] }) });
+        var out = await res.json().catch(function(){ return {}; });
+        if (!res.ok) throw new Error(out.error || 'Couldn\u2019t send just now. Please try again.');
+        sent.push(list[i]);
+      } catch(err) { failed.push(list[i]); lastErr = err.message; }
+    }
+    if (!failed.length) {
+      invMsg('Sent to ' + sent.join(', ') + ' \u2713');
       document.getElementById('inv-name').value = ''; document.getElementById('inv-email').value = ''; invRefresh();
-      loadInvites();
-    } catch(err) { invMsg(err.message, true); }
+    } else {
+      document.getElementById('inv-email').value = failed.join(', ');
+      invMsg((sent.length ? 'Sent to ' + sent.join(', ') + '. ' : '') + 'Not sent to ' + failed.join(', ') + ': ' + lastErr, true);
+    }
+    loadInvites();
     btn.disabled = false;
   };
 
