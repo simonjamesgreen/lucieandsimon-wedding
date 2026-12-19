@@ -199,11 +199,11 @@ a{color:inherit;text-decoration:none}
     <article class="card">
       <div class="card-in"><div class="card-in2">
         <p class="dear" id="dear" hidden></p>
-        <div class="hostblock"><p class="hosts">Richard &amp; Angeline Baker</p><p class="it hostline">request the pleasure of your company at the marriage of their daughter</p></div>
+        <div class="hostblock"><p class="hosts">Richard &amp; Angeline Baker</p><p class="it hostline" id="hostline">request the pleasure of your company at the marriage of their daughter</p></div>
         <div class="names"><p>Lucie</p><p class="amp">&amp;</p><p>Simon</p></div>
         <div class="rule" aria-hidden="true"></div>
         <p class="date">Saturday, 26th June 2027</p>
-        <div class="place">
+        <div class="place" id="place">
           <p class="caps">Twelve noon<br>St Mary&rsquo;s Church, Honley</p>
           <p class="it">dinner &amp; dancing to follow at</p>
           <p class="caps">Manor House, Lindley</p>
@@ -217,11 +217,11 @@ a{color:inherit;text-decoration:none}
       <div class="row2">
         <a class="btn" href="/">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Website</a>
-        <a class="btn" href="/lucie-and-simon-wedding.ics">
+        <a class="btn" id="cal-link" href="/lucie-and-simon-wedding.ics">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/></svg>Calendar</a>
       </div>
       <div class="row2">
-        <a class="btn" href="/the-day">
+        <a class="btn" id="day-link" href="/the-day">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>The day</a>
         <a class="btn" href="/travel">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0113 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>Directions</a>
@@ -241,6 +241,20 @@ a{color:inherit;text-decoration:none}
   var params = new URLSearchParams(location.search);
   var wax = params.get('wax'); if (wax === 'green' || wax === 'burgundy') document.body.classList.add('wax-' + wax);
   var to = (params.get('to') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+  var EVE = params.get('e') === '1';
+  var rsvpQs = [EVE ? 'evening=1' : 'day=1'];
+  if (EVE) {
+    document.getElementById('hostline').textContent = 'request the pleasure of your company at the evening celebration of the marriage of their daughter';
+    document.getElementById('place').innerHTML = '<p class="caps">Half past seven<br>Manor House, Lindley</p><p class="it">for food, music &amp; dancing</p>';
+    document.getElementById('cal-link').href = '/lucie-and-simon-evening.ics';
+    document.getElementById('day-link').href = '/the-day#evening';
+  }
+  if (to) {
+    // prefill the RSVP name with the first person
+    var first = to.split(/\s*(?:&|\band\b|,)\s*/i)[0];
+    if (first && /\s/.test(first)) rsvpQs.push('name=' + encodeURIComponent(first));
+  }
+  document.getElementById('rsvp-link').href = '/rsvp?' + rsvpQs.join('&');
   if (!to) document.getElementById('for').textContent = 'Lucie & Simon';
   if (to) {
     document.getElementById('for').textContent = 'For ' + to;
@@ -248,9 +262,6 @@ a{color:inherit;text-decoration:none}
     dear.textContent = 'Dear ' + to + ',';
     dear.hidden = false;
     document.title = 'For ' + to + ' · Lucie & Simon';
-    // prefill the RSVP name with the first person
-    var first = to.split(/\s*(?:&|and|,)\s*/i)[0];
-    if (first && /\s/.test(first)) document.getElementById('rsvp-link').href = '/rsvp?name=' + encodeURIComponent(first);
   }
 
   function confetti(){

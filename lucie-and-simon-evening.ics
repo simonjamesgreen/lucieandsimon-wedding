@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//lucieandsimon.wedding//EN
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:wedding-evening-2027@lucieandsimon.wedding
+DTSTAMP:20261219T120000Z
+DTSTART:20270626T183000Z
+DTEND:20270627T000000Z
+SUMMARY:Lucie & Simon's Wedding: Evening Celebration
+DESCRIPTION:The evening celebration begins at 7:30pm at Manor House\, Lindley. Carriages at 1am. Full details: https://lucieandsimon.wedding
+LOCATION:Manor House\, Lidget Street\, Lindley\, Huddersfield HD3 3JB
+URL:https://lucieandsimon.wedding
+BEGIN:VALARM
+TRIGGER:-P7D
+ACTION:DISPLAY
+DESCRIPTION:Lucie & Simon's wedding is one week away!
+END:VALARM
+END:VEVENT
+END:VCALENDAR
