@@ -136,6 +136,29 @@
 .inv-tag.whatsapp{color:#1F8A4C;border-color:rgba(31,138,76,.45)}
 .inv-tag.failed{color:#A33A2B;border-color:rgba(163,58,43,.45)}
 @media (max-width:520px){.inv-actions{grid-template-columns:1fr}}
+.hh-sum{text-align:center;font-size:14px;color:var(--ink-dim);margin-bottom:16px;line-height:1.7}
+.hh-sum strong{color:var(--brass-ink,var(--brass));font-weight:600}
+.hh-bar{justify-content:center;align-items:center}
+.hh-q{flex:1 1 180px;max-width:260px;background:transparent;border:none;border-bottom:1px solid var(--brass-line);font-family:var(--sans);font-size:16px;color:var(--ink);padding:8px 2px;outline:none;border-radius:0}
+.hh-f.on{border-color:var(--brass)!important;color:var(--brass)!important}
+.hh-row{padding:14px 4px;border-bottom:1px solid var(--brass-faint)}
+.hh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hh-nm{font-family:var(--serif);font-size:19px;line-height:1.3}
+.hh-sub{font-size:12.5px;color:var(--ink-dim);margin-top:3px;word-break:break-word}
+.hh-note{font-size:13px;color:var(--ink-dim);margin-top:6px;line-height:1.5}
+.hh-act{margin-top:8px;display:flex;gap:16px;flex-wrap:wrap}
+.hh-act button{background:none;border:none;padding:4px 0;font-family:var(--sans);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass-ink,var(--brass));cursor:pointer;border-bottom:1px solid var(--brass-line)}
+.hh-badge{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;padding:5px 9px;border:1px solid var(--brass-line);white-space:nowrap}
+.hh-badge.yes{background:#2F5D46;border-color:#2F5D46;color:#fff}
+.hh-badge.no{background:#7A3B2E;border-color:#7A3B2E;color:#fff}
+.hh-badge.wait{color:var(--ink-dim)}
+.hh-box{border:1px solid var(--brass);padding:16px 16px 6px;margin-bottom:26px}
+.hh-box h3{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--brass-ink,var(--brass));font-weight:600;margin-bottom:4px}
+.hh-box p.i{font-size:13px;color:var(--ink-dim);margin-bottom:8px}
+.hh-um{padding:12px 0;border-top:1px solid var(--brass-faint)}
+.hh-um select{width:100%;margin-top:8px;font-family:var(--sans);font-size:15px;padding:10px;background:transparent;color:var(--ink);border:1px solid var(--brass-line);border-radius:0}
+.hh-hid-t{text-align:center;margin-top:26px}
+.hh-hid-t button{background:none;border:none;font-size:12px;color:var(--ink-dim);cursor:pointer;text-decoration:underline}
 </style>
 <link rel="stylesheet" href="/refresh.css">
 </head>
@@ -191,11 +214,16 @@
       <div id="inv-list"></div>
     </div>
     <div id="tab-guests" style="display:none;">
-      <div class="toolbar">
-        <button id="g-all" style="border-color:var(--brass);color:var(--brass);">All</button>
-        <button id="g-pending">Not yet responded</button>
+      <p class="hh-sum" id="hh-sum"></p>
+      <div class="toolbar hh-bar">
+        <input type="search" id="hh-q" class="hh-q" placeholder="Search names" autocomplete="off">
+        <button data-f="all" class="hh-f on">All</button>
+        <button data-f="awaiting" class="hh-f">Awaiting</button>
+        <button data-f="replied" class="hh-f">Replied</button>
       </div>
-      <div id="guest-rows"></div>
+      <div id="hh-unmatched"></div>
+      <div id="hh-rows"></div>
+      <div id="hh-hidden"></div>
     </div>
     <div id="tab-gbook" style="display:none;">
       <p style="font-size:13px;color:var(--ink-dim);text-align:center;margin-bottom:20px;">Tap any note to remove it from the wall.</p>
@@ -410,51 +438,248 @@
     };
   });
 
-  // ── Guest list ──
-  var guestData = [], guestFilter = 'all';
+  // ── Guest list: built from the invitations sent, ticked off as replies arrive ──
+  var hhFilter = 'all', hhQuery = '', hhShowHidden = false;
+  var hhInvites = [], hhNotes = {}, hhList = [], hhUnmatched = [];
 
-  async function loadGuests() {
-    var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/get_guest_status', {
+  var NICK = { shelly:'michelle', shellie:'michelle', michele:'michelle', jackie:'jacqueline', jacqui:'jacqueline',
+    bex:'rebecca', becky:'rebecca', becca:'rebecca', tash:'natasha', suze:'susan', sue:'susan', suzy:'susan', suzie:'susan',
+    katie:'katherine', kate:'katherine', kat:'katherine', cat:'catherine', cathy:'catherine', mick:'michael', mike:'michael',
+    dave:'david', dan:'daniel', danny:'daniel', pat:'patricia', tony:'anthony', andy:'andrew', drew:'andrew',
+    matt:'matthew', jim:'james', jimmy:'james', jon:'jonathan', liz:'elizabeth', beth:'elizabeth', ellie:'eleanor',
+    meg:'margaret', maggie:'margaret', sam:'samantha', chris:'christopher', nick:'nicholas', rich:'richard', rick:'richard',
+    steve:'stephen', stu:'stuart', will:'william', bill:'william', alex:'alexander', zoe:'zoe', josh:'joshua' };
+
+  function hhSplit(str){
+    return String(str || '').split(/\s*(?:&|\+|\/|,|\band\b)\s*/i).map(function(x){ return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+  }
+  function hhKey(name){
+    return hhSplit(name).map(function(x){ return x.toLowerCase(); }).sort().join('|');
+  }
+  function hhPerson(str){
+    var w = str.toLowerCase().replace(/[^a-z\u00c0-\u024f' -]/g, ' ').split(/\s+/).filter(Boolean);
+    return { first: w[0] || '', last: w.length > 1 ? w[w.length - 1] : '' };
+  }
+  function hhFirstMatch(a, b){
+    if (!a || !b) return 0;
+    if (a === b) return 3;
+    var ca = NICK[a] || a, cb = NICK[b] || b;
+    if (ca === cb) return 2;
+    if (a.length >= 3 && b.length >= 3 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return 2;
+    return 0;
+  }
+  function hhReplyPeople(r){
+    var seen = {}, out = [];
+    [r.contact_name].concat((r.party_members || []).map(function(m){ return m && m.name; })).forEach(function(n){
+      hhSplit(n).forEach(function(part){
+        var p = hhPerson(part);
+        var k = p.first + ' ' + p.last;
+        if (p.first && !seen[k]) { seen[k] = 1; out.push(p); }
+      });
+    });
+    return out;
+  }
+  function hhScore(h, people){
+    var total = 0;
+    h.people.forEach(function(hp){
+      var best = 0;
+      people.forEach(function(rp){
+        var m = hhFirstMatch(hp.first, rp.first);
+        if (m && hp.last && rp.last && hp.last === rp.last) m += 2;
+        if (m > best) best = m;
+      });
+      total += best;
+    });
+    return total;
+  }
+
+  function hhBuild(){
+    var map = {};
+    hhInvites.slice().sort(function(a, b){ return a.created_at < b.created_at ? -1 : 1; }).forEach(function(inv){
+      var key = hhKey(inv.name);
+      if (!key) return;
+      var h = map[key];
+      if (!h) {
+        h = map[key] = { key: key, name: inv.name, emails: [], channels: {}, first: inv.created_at, last: inv.created_at, replies: [] };
+        h.people = hhSplit(inv.name).map(hhPerson);
+      }
+      h.name = inv.name;
+      h.last = inv.created_at;
+      if (inv.email && inv.status !== 'failed' && h.emails.indexOf(inv.email) < 0) h.emails.push(inv.email);
+      h.channels[inv.status === 'failed' ? 'failed' : inv.channel] = 1;
+    });
+    var all = Object.keys(map).map(function(k){
+      var h = map[k], n = hhNotes[k] || {};
+      h.hidden = !!n.hidden; h.manual = !!n.manual_replied;
+      h.linked = n.linked_emails || []; h.not = n.not_emails || [];
+      return h;
+    });
+
+    hhUnmatched = [];
+    data.forEach(function(r){
+      var e = (r.email || '').toLowerCase();
+      var target = null, how = '';
+      all.forEach(function(h){ if (!target && e && h.linked.indexOf(e) >= 0) { target = h; how = 'linked'; } });
+      if (!target && e) all.forEach(function(h){ if (!target && h.emails.indexOf(e) >= 0 && h.not.indexOf(e) < 0) { target = h; how = 'email'; } });
+      var cands = [];
+      if (!target) {
+        var people = hhReplyPeople(r);
+        all.forEach(function(h){
+          if (h.hidden || (e && h.not.indexOf(e) >= 0)) return;
+          var sc = hhScore(h, people);
+          if (sc > 0) cands.push({ h: h, s: sc });
+        });
+        cands.sort(function(a, b){ return b.s - a.s; });
+        if (cands.length && (cands.length === 1 || cands[0].s > cands[1].s)) { target = cands[0].h; how = 'name'; }
+      }
+      if (target) { if (!target.hidden) target.replies.push({ r: r, how: how }); }
+      else hhUnmatched.push({ r: r, sugg: cands.slice(0, 4).map(function(c){ return c.h; }) });
+    });
+
+    all.forEach(function(h){
+      h.replied = h.replies.length > 0 || h.manual;
+      var att = h.replies.map(function(x){ return x.r.attending; });
+      h.attending = att.indexOf('whole_day') >= 0 ? 'whole_day' : att.indexOf('evening_only') >= 0 ? 'evening_only' : att.length ? 'declines' : '';
+    });
+    all.sort(function(a, b){ return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+    hhList = all;
+  }
+
+  async function hhRpc(fn, body){
+    var res = await fetch(SUPABASE_URL + '/rest/v1/rpc/' + fn, {
       method: 'POST',
       headers: { 'apikey': ANON_KEY, 'Authorization': 'Bearer ' + ANON_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ p_password: pw })
+      body: JSON.stringify(Object.assign({ p_password: pw }, body || {}))
     });
-    guestData = res.ok ? await res.json() : [];
+    if (!res.ok) throw new Error('Couldn\u2019t save just now. Please try again.');
+    var t = await res.text();
+    return t ? JSON.parse(t) : null;
+  }
+
+  async function loadGuests(){
+    document.getElementById('hh-sum').textContent = 'Loading\u2026';
+    try {
+      var out = await Promise.all([ hhRpc('get_invites_sent'), hhRpc('get_household_notes'), load() ]);
+      hhInvites = out[0] || [];
+      hhNotes = {}; (out[1] || []).forEach(function(n){ hhNotes[n.key] = n; });
+      data = out[2] || data;
+    } catch(e) { document.getElementById('hh-sum').textContent = 'Couldn\u2019t load the guest list. Please refresh.'; return; }
+    hhBuild();
     renderGuests();
   }
 
-  function renderGuests() {
-    var rows = guestFilter === 'pending' ? guestData.filter(function(g){ return !g.responded; }) : guestData;
-    var pending = guestData.filter(function(g){ return !g.responded; }).length;
-    var html = '<p style="font-size:13px;color:var(--ink-dim);text-align:center;margin-bottom:18px;">' +
-      guestData.length + ' on the list · <strong style="color:var(--brass);">' + pending + ' not yet responded</strong></p>';
-    var byGroup = {};
-    rows.forEach(function(g){ (byGroup[g.guest_group || 'Other'] = byGroup[g.guest_group || 'Other'] || []).push(g); });
-    Object.keys(byGroup).sort().forEach(function(grp){
-      html += '<p style="font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--brass);padding:22px 0 10px;">' + esc(grp) + '</p>';
-      html += byGroup[grp].map(function(g){
-        var badge = g.responded
-          ? '<span class="badge ' + (g.attending || 'whole_day') + '">' + (LABELS[g.attending] || 'Responded') + '</span>'
-          : '<span class="badge" style="color:#999;">Awaiting</span>';
-        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:1px solid var(--brass-faint);">' +
-          '<span style="font-family:var(--serif);font-size:18px;">' + esc(g.first_name + ' ' + g.last_name) + '</span>' + badge + '</div>';
-      }).join('');
-    });
-    document.getElementById('guest-rows').innerHTML = html;
+  async function hhSave(key, change){
+    var n = Object.assign({ hidden: false, manual_replied: false, linked_emails: [], not_emails: [] }, hhNotes[key] || {}, change);
+    hhNotes[key] = n;
+    hhBuild(); renderGuests();
+    try {
+      await hhRpc('save_household_note', { p_key: key, p_hidden: n.hidden, p_manual_replied: n.manual_replied, p_linked_emails: n.linked_emails, p_not_emails: n.not_emails });
+    } catch(e) { alert(e.message); loadGuests(); }
   }
 
-  document.getElementById('g-all').onclick = function(){
-    guestFilter = 'all';
-    this.style.borderColor='var(--brass)'; this.style.color='var(--brass)';
-    document.getElementById('g-pending').style.borderColor=''; document.getElementById('g-pending').style.color='';
-    renderGuests();
-  };
-  document.getElementById('g-pending').onclick = function(){
-    guestFilter = 'pending';
-    this.style.borderColor='var(--brass)'; this.style.color='var(--brass)';
-    document.getElementById('g-all').style.borderColor=''; document.getElementById('g-all').style.color='';
-    renderGuests();
-  };
+  function hhWhen(d){ return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function hhPeopleCount(h){ return h.people.length; }
+
+  function renderGuests(){
+    var vis = hhList.filter(function(h){ return !h.hidden; });
+    var hidden = hhList.filter(function(h){ return h.hidden; });
+    var replied = vis.filter(function(h){ return h.replied; });
+    var people = vis.reduce(function(t, h){ return t + hhPeopleCount(h); }, 0);
+    var coming = 0;
+    replied.forEach(function(h){ h.replies.forEach(function(x){ if (x.r.attending !== 'declines') coming += (x.r.party_members || []).length || 1; }); });
+    document.getElementById('hh-sum').innerHTML =
+      '<strong>' + vis.length + '</strong> invitations sent (about ' + people + ' people)<br>' +
+      '<strong>' + replied.length + '</strong> replied \u00b7 <strong>' + (vis.length - replied.length) + '</strong> still to reply' +
+      (coming ? ' \u00b7 ' + coming + ' coming so far' : '');
+
+    // Replies that need a human to match
+    var um = document.getElementById('hh-unmatched');
+    if (hhUnmatched.length) {
+      var opts = function(u){
+        var seen = {}, first = u.sugg.map(function(h){ seen[h.key] = 1; return '<option value="' + esc(h.key) + '">' + esc(h.name) + (h.replied ? ' (already replied)' : '') + '</option>'; }).join('');
+        var rest = vis.filter(function(h){ return !seen[h.key]; }).map(function(h){ return '<option value="' + esc(h.key) + '">' + esc(h.name) + (h.replied ? ' (already replied)' : '') + '</option>'; }).join('');
+        return '<option value="">Which invitation is this reply for?</option>' + (first ? '<optgroup label="Best guesses">' + first + '</optgroup><optgroup label="Everyone else">' + rest + '</optgroup>' : rest);
+      };
+      um.innerHTML = '<div class="hh-box"><h3>' + hhUnmatched.length + ' ' + (hhUnmatched.length === 1 ? 'reply' : 'replies') + ' to match</h3>' +
+        '<p class="i">We couldn\u2019t tell which invitation these are for. Pick one and they\u2019ll be ticked off.</p>' +
+        hhUnmatched.map(function(u, i){
+          var names = (u.r.party_members || []).map(function(m){ return m.name; }).filter(Boolean).join(', ') || u.r.contact_name;
+          return '<div class="hh-um"><div class="hh-nm" style="font-size:17px;">' + esc(names) + '</div>' +
+            '<div class="hh-sub">' + esc(LABELS[u.r.attending] || u.r.attending) + ' \u00b7 ' + esc(u.r.email || '') + ' \u00b7 replied ' + hhWhen(u.r.created_at) + '</div>' +
+            '<select data-um="' + i + '">' + opts(u) + '</select></div>';
+        }).join('') + '</div>';
+      um.querySelectorAll('select[data-um]').forEach(function(sel){
+        sel.onchange = function(){
+          var u = hhUnmatched[+sel.dataset.um], key = sel.value, e = (u.r.email || '').toLowerCase();
+          if (!key || !e) return;
+          var n = hhNotes[key] || {};
+          var linked = (n.linked_emails || []).filter(function(x){ return x !== e; }).concat([e]);
+          var not = (n.not_emails || []).filter(function(x){ return x !== e; });
+          hhSave(key, { linked_emails: linked, not_emails: not });
+        };
+      });
+    } else um.innerHTML = '';
+
+    var q = hhQuery.toLowerCase();
+    var rows = vis.filter(function(h){
+      if (hhFilter === 'awaiting' && h.replied) return false;
+      if (hhFilter === 'replied' && !h.replied) return false;
+      if (q && (h.name + ' ' + h.emails.join(' ') + ' ' + h.replies.map(function(x){ return x.r.contact_name; }).join(' ')).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
+    document.getElementById('hh-rows').innerHTML = rows.length ? rows.map(function(h){
+      var badge = !h.replied ? '<span class="hh-badge wait">Awaiting</span>'
+        : h.attending === 'declines' ? '<span class="hh-badge no">Declined</span>'
+        : h.attending ? '<span class="hh-badge yes">' + esc(LABELS[h.attending]) + '</span>'
+        : '<span class="hh-badge yes">Replied</span>';
+      var ch = [];
+      if (h.channels.email) ch.push('Email');
+      if (h.channels.whatsapp) ch.push('WhatsApp');
+      if (h.channels.failed && !h.channels.email) ch.push('Email failed');
+      var note = '', act = '';
+      h.replies.forEach(function(x){
+        var names = (x.r.party_members || []).map(function(m){ return m.name; }).filter(Boolean).join(', ') || x.r.contact_name;
+        var how = x.how === 'email' ? 'matched by email' : x.how === 'linked' ? 'matched by you' : 'matched by name, worth a quick check';
+        note += '<div class="hh-note">Reply from ' + esc(names) + ' \u00b7 ' + esc(LABELS[x.r.attending] || '') + ' \u00b7 ' + how + '</div>';
+        if (x.how !== 'email' && x.r.email) act += '<button data-act="notthem" data-k="' + esc(h.key) + '" data-e="' + esc(x.r.email.toLowerCase()) + '">Not them</button>';
+      });
+      if (h.manual) { note += '<div class="hh-note">Marked as replied by you</div>'; act += '<button data-act="unmark" data-k="' + esc(h.key) + '">Undo</button>'; }
+      if (!h.replied) act += '<button data-act="mark" data-k="' + esc(h.key) + '">Mark as replied</button>';
+      act += '<button data-act="hide" data-k="' + esc(h.key) + '">Remove from list</button>';
+      return '<div class="hh-row"><div class="hh-top"><div><div class="hh-nm">' + esc(h.name) + '</div>' +
+        '<div class="hh-sub">' + ch.join(' + ') + ' \u00b7 sent ' + hhWhen(h.first) + (h.emails.length ? ' \u00b7 ' + esc(h.emails.join(', ')) : '') + '</div></div>' + badge + '</div>' +
+        note + '<div class="hh-act">' + act + '</div></div>';
+    }).join('') : '<p style="text-align:center;color:var(--ink-dim);padding:30px 0;">' + (hhList.length ? 'Nobody here.' : 'No invitations sent yet.') + '</p>';
+
+    var hd = document.getElementById('hh-hidden');
+    hd.innerHTML = hidden.length ? '<div class="hh-hid-t"><button id="hh-hid-tog">' + (hhShowHidden ? 'Hide' : 'Show') + ' ' + hidden.length + ' removed (tests and duplicates)</button></div>' +
+      (hhShowHidden ? hidden.map(function(h){
+        return '<div class="hh-row" style="opacity:.6;"><div class="hh-top"><div><div class="hh-nm">' + esc(h.name) + '</div><div class="hh-sub">sent ' + hhWhen(h.first) + '</div></div></div><div class="hh-act"><button data-act="unhide" data-k="' + esc(h.key) + '">Put back on the list</button></div></div>';
+      }).join('') : '') : '';
+    var tog = document.getElementById('hh-hid-tog');
+    if (tog) tog.onclick = function(){ hhShowHidden = !hhShowHidden; renderGuests(); };
+  }
+
+  document.getElementById('tab-guests').addEventListener('click', function(ev){
+    var b = ev.target.closest('button[data-act]'); if (!b) return;
+    var k = b.dataset.k, n = hhNotes[k] || {}, e = b.dataset.e;
+    if (b.dataset.act === 'mark') hhSave(k, { manual_replied: true });
+    if (b.dataset.act === 'unmark') hhSave(k, { manual_replied: false });
+    if (b.dataset.act === 'hide') { if (confirm('Remove this invitation from the guest list? You can put it back later.')) hhSave(k, { hidden: true }); }
+    if (b.dataset.act === 'unhide') hhSave(k, { hidden: false });
+    if (b.dataset.act === 'notthem') hhSave(k, {
+      linked_emails: (n.linked_emails || []).filter(function(x){ return x !== e; }),
+      not_emails: (n.not_emails || []).filter(function(x){ return x !== e; }).concat([e])
+    });
+  });
+  document.querySelectorAll('.hh-f').forEach(function(b){
+    b.onclick = function(){
+      document.querySelectorAll('.hh-f').forEach(function(x){ x.classList.remove('on'); });
+      b.classList.add('on'); hhFilter = b.dataset.f; renderGuests();
+    };
+  });
+  document.getElementById('hh-q').addEventListener('input', function(){ hhQuery = this.value.trim(); renderGuests(); });
+
 
   // ── Guestbook moderation ──
   async function loadGuestbookAdmin() {
