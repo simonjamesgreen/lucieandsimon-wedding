@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/head.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Day · Lucie & Simon</title>
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -23,6 +24,7 @@
     <a href="/the-day" class="active">The Day</a>
     <a href="/travel">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend">Weekend</a>
     <a href="/rsvp">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>
@@ -31,9 +33,9 @@
 
 <header class="page-head">
   <span class="eyebrow">Saturday 26 June 2027</span>
-  <h1 class="page-title">The <em>Day</em></h1>
-  <p class="page-sub">Noon at St Mary&rsquo;s, carriages at one, and everything in between, in order.</p>
-  <p class="no-print" style="margin-top:22px;">
+  <h1 class="page-title">The <em><span class="day-only">Day</span><span class="eve-only">Evening</span></em></h1>
+  <p class="page-sub"><span class="day-only">Noon at St Mary&rsquo;s, carriages at one, and everything in between, in order.</span><span class="eve-only">From half past seven at Manor House, Lindley. Carriages at one.</span></p>
+  <p class="no-print day-only" style="margin-top:22px;">
     <a id="print-order" href="/order-of-service.pdf" download="Lucie-and-Simon-order-of-service.pdf" style="display:inline-block;text-decoration:none;background:none;border:1px solid var(--brass-line);color:var(--ink);font-family:var(--sans);font-size:12px;letter-spacing:.22em;text-transform:uppercase;padding:12px 24px;cursor:pointer;transition:border-color .2s,color .2s;">Download the order of service</a>
   </p>
   <div class="rule-v" aria-hidden="true"></div>
@@ -42,13 +44,13 @@
 <div class="wrap">
   <div class="order">
 
-    <div class="order-part">
+    <div class="order-part day-only">
       <span class="num">I.</span>
       <h2>The Ceremony</h2>
       <span class="venue-tag">St Mary&rsquo;s Church · Honley</span>
     </div>
 
-    <div class="order-row key">
+    <div class="order-row key day-only">
       <div class="order-time">12<sup>noon</sup></div>
       <div>
         <div class="order-event">The ceremony</div>
@@ -56,7 +58,7 @@
       </div>
     </div>
 
-    <div class="order-row">
+    <div class="order-row day-only">
       <div class="order-time">1<sup>pm</sup></div>
       <div>
         <div class="order-event">Photographs at the church</div>
@@ -64,13 +66,13 @@
       </div>
     </div>
 
-    <div class="order-part">
+    <div class="order-part day-only">
       <span class="num">II.</span>
       <h2>The Afternoon</h2>
       <span class="venue-tag">Manor House · Lindley</span>
     </div>
 
-    <div class="order-row">
+    <div class="order-row day-only">
       <div class="order-time">1:30<sup>pm</sup></div>
       <div>
         <div class="order-event">Doors open at Manor House</div>
@@ -78,7 +80,7 @@
       </div>
     </div>
 
-    <div class="order-row">
+    <div class="order-row day-only">
       <div class="order-time">2<sup>pm</sup></div>
       <div>
         <div class="order-event">Drinks reception</div>
@@ -86,14 +88,14 @@
       </div>
     </div>
 
-    <div class="order-row">
+    <div class="order-row day-only">
       <div class="order-time">3:30<sup>pm</sup></div>
       <div>
         <div class="order-event">Please take your seats</div>
       </div>
     </div>
 
-    <div class="order-row key">
+    <div class="order-row key day-only">
       <div class="order-time">3:45<sup>pm</sup></div>
       <div>
         <div class="order-event">Mr &amp; Mrs, announced</div>
@@ -101,14 +103,14 @@
       </div>
     </div>
 
-    <div class="order-row">
+    <div class="order-row day-only">
       <div class="order-time">6<sup>pm</sup></div>
       <div>
         <div class="order-event">Speeches</div>
       </div>
     </div>
 
-    <div class="order-row">
+    <div class="order-row day-only">
       <div class="order-time">6:30<sup>pm</sup></div>
       <div>
         <div class="order-event">A short interval</div>
@@ -117,7 +119,7 @@
     </div>
 
     <div class="order-part" id="evening">
-      <span class="num">III.</span>
+      <span class="num day-only">III.</span>
       <h2>The Evening</h2>
       <span class="venue-tag">Manor House · Lindley</span>
     </div>
@@ -171,7 +173,7 @@
       <div class="order-time">1<sup>am</sup></div>
       <div>
         <div class="order-event">Carriages</div>
-        <p class="order-note">Please book taxis in advance (see the Travel page).</p>
+        <p class="order-note">Please book taxis in advance (see the <a href="/travel#home" style="border-bottom:1px solid var(--brass-line);">Travel page</a>).</p>
       </div>
     </div>
 
@@ -196,12 +198,13 @@
 <footer class="footer">
   <img src="/images/wax-seal.svg" alt="" aria-hidden="true" style="width:44px;height:44px;margin:0 auto 18px;display:block;">
   <p class="f-names">Lucie <span>&amp;</span> Simon</p>
-  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place">Honley &amp; Lindley</span></p>
+  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place"><span class="day-only">Honley &amp; Lindley</span><span class="eve-only">Manor House, Lindley</span></span></p>
   <nav class="f-nav">
     <a href="/our-story">Our Story</a>
     <a href="/the-day">The Day</a>
     <a href="/travel">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend">Weekend</a>
     <a href="/rsvp">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>

@@ -254,6 +254,11 @@ a{color:inherit;text-decoration:none}
     var first = to.split(/\s*(?:&|\band\b|,)\s*/i)[0];
     if (first && /\s/.test(first)) rsvpQs.push('name=' + encodeURIComponent(first));
   }
+  try {
+    if (EVE) localStorage.setItem('ls_rsvp_evening', '1'); else localStorage.removeItem('ls_rsvp_evening');
+    if (to) localStorage.setItem('ls_invite_to', to);
+  } catch(e){}
+  if (to) rsvpQs.push('party=' + encodeURIComponent(to));
   document.getElementById('rsvp-link').href = '/rsvp?' + rsvpQs.join('&');
   if (!to) document.getElementById('for').textContent = 'Lucie & Simon';
   if (to) {

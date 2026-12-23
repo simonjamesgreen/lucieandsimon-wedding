@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/head.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RSVP · Lucie & Simon</title>
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -176,6 +177,7 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
     <a href="/the-day">The Day</a>
     <a href="/travel">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend">Weekend</a>
     <a href="/rsvp" class="active">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>
@@ -220,8 +222,10 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
     <div id="party-section">
       <p class="f-label" id="party-label">Your party</p>
       <p class="f-note" id="party-note">Everyone attending, including yourself, with any dietary requirements or allergies.</p>
+      <p class="f-hint" id="party-split" role="status" hidden></p>
       <div id="guests"></div>
       <button type="button" class="add-guest" id="add-guest">+ Add a guest</button>
+      <p class="f-note" id="party-ask" style="margin:14px 0 0;" hidden>Someone missing? <a href="mailto:lucieandsimonwedding@gmail.com" style="border-bottom:1px solid var(--brass);">Ask us</a> before you reply and we&rsquo;ll sort it.</p>
     </div>
 
     <fieldset class="fs" id="transport-section">
@@ -233,6 +237,7 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
       </div>
       <div id="seat-count" hidden style="margin-top:16px;">
         <label class="f-label" for="seats" style="margin-top:0;">How many seats?</label>
+        <p class="f-note">Just for the people on this reply. If someone in your group replies separately, they&rsquo;ll ask for their own.</p>
         <input type="number" id="seats" min="1" max="12" value="1" inputmode="numeric" style="max-width:120px;">
       </div>
     </fieldset>
@@ -261,7 +266,7 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
     <div class="sv-actions" id="sv-accept">
       <p class="f-label" style="text-align:center;margin-top:34px;">Next steps</p>
       <div class="sv-grid">
-        <a class="sv-card" href="/lucie-and-simon-wedding.ics"><span>Save the date</span><b>Add to your calendar</b></a>
+        <a class="sv-card" id="sv-cal" href="/lucie-and-simon-wedding.ics"><span>Save the date</span><b>Add to your calendar</b></a>
         <a class="sv-card" href="/accommodation"><span>Where to stay</span><b>Book early for late June</b></a>
         <a class="sv-card" href="/travel"><span>Travel</span><b>Trains, parking &amp; taxis</b></a>
         <a class="sv-card" href="/the-day"><span>The Day</span><b>See the running order</b></a>
@@ -274,12 +279,13 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
 <footer class="footer">
   <img src="/images/wax-seal.svg" alt="" aria-hidden="true" style="width:44px;height:44px;margin:0 auto 18px;display:block;">
   <p class="f-names">Lucie <span>&amp;</span> Simon</p>
-  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place">Honley &amp; Lindley</span></p>
+  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place"><span class="day-only">Honley &amp; Lindley</span><span class="eve-only">Manor House, Lindley</span></span></p>
   <nav class="f-nav">
     <a href="/our-story">Our Story</a>
     <a href="/the-day">The Day</a>
     <a href="/travel">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend">Weekend</a>
     <a href="/rsvp">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>
@@ -318,21 +324,57 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
   var DRAFT_KEY = 'ls_rsvp_draft', SENT_KEY = 'ls_rsvp_sent';
   var $ = function(id){ return document.getElementById(id); };
   // Evening invitations arrive with ?evening=1; remember it so a later visit still shows the evening form
-  var EVE = false;
-  try {
-    var qp = new URLSearchParams(location.search);
-    if (qp.get('evening') === '1') localStorage.setItem('ls_rsvp_evening', '1');
-    if (qp.get('day') === '1') localStorage.removeItem('ls_rsvp_evening');
-    EVE = localStorage.getItem('ls_rsvp_evening') === '1';
-  } catch(e) { EVE = new URLSearchParams(location.search).get('evening') === '1'; }
+  var EVE = window.LS_EVE;
   if (EVE) {
     var accept = document.querySelector('input[name="attending"][value="whole_day"]');
     if (accept) { accept.value = 'evening_only'; accept.nextElementSibling.textContent = 'Joyfully accepts'; }
     var sub = document.querySelector('.page-sub');
     if (sub) sub.textContent = 'For the evening celebration, from 7:30pm at Manor House, Lindley. Kindly reply by the 1st of April 2027.';
     $('transport-section').hidden = true;
+    $('sv-cal').href = '/lucie-and-simon-evening.ics';
   }
   var guests = $('guests');
+
+  // The names on their invitation, so each person already has their own line
+  var INVITED = (function(){
+    var raw = '';
+    try {
+      raw = new URLSearchParams(location.search).get('party') || '';
+      if (raw) localStorage.setItem('ls_invite_to', raw.slice(0, 60)); else raw = localStorage.getItem('ls_invite_to') || '';
+    } catch(e){}
+    return splitNames(raw).slice(0, 12);
+  })();
+
+  // "Jacqueline & Derrick Oswald" becomes two people, sharing the surname when only the last one has it
+  function splitNames(str){
+    var parts = String(str || '').replace(/\s+/g, ' ').split(/\s*(?:&|\+|\/|,|;|\band\b)\s*/i).map(function(x){ return x.trim(); }).filter(Boolean);
+    if (parts.length > 1) {
+      var lastWords = parts[parts.length - 1].split(' ');
+      if (lastWords.length > 1) {
+        var sur = lastWords.slice(1).join(' ');
+        if (parts.slice(0, -1).every(function(x){ return x.indexOf(' ') < 0; })) parts = parts.map(function(x, i){ return i < parts.length - 1 ? x + ' ' + sur : x; });
+      }
+    }
+    return parts;
+  }
+  function splitRows(){
+    var changed = false;
+    Array.from(guests.querySelectorAll('.guest-row')).forEach(function(row){
+      var input = row.querySelector('.g-name'), names = splitNames(input.value);
+      if (names.length < 2) return;
+      changed = true;
+      input.value = names[0]; input.dataset.touched = '1';
+      var after = row;
+      names.slice(1).forEach(function(n){
+        var have = Array.from(guests.querySelectorAll('.g-name')).some(function(i){ return i.value.trim().toLowerCase() === n.toLowerCase(); });
+        if (have) return;
+        var r = guestRow(n); after.insertAdjacentElement('afterend', r); after = r;
+      });
+    });
+    if (changed) { syncSeats(); syncSections(); saveDraft(); }
+    return changed;
+  }
+  function partyMsg(t){ $('party-split').textContent = t; $('party-split').hidden = !t; }
 
   function store(k, v){ try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
   function load(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
@@ -344,11 +386,11 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
     row.className = 'guest-row';
     row.innerHTML =
       '<div><label class="f-label" style="margin:0 0 6px;">Name</label>' +
-      '<input type="text" class="g-name" placeholder="Guest name" autocapitalize="words" maxlength="100"></div>' +
+      '<input type="text" class="g-name" placeholder="First &amp; last name" autocapitalize="words" maxlength="100"></div>' +
       '<div class="g-diet-wrap"><label class="f-label" style="margin:0 0 6px;">Dietary</label>' +
       '<input type="text" class="g-diet" placeholder="None / vegetarian / allergy&hellip;" maxlength="200"></div>' +
       '<button type="button" class="rm" aria-label="Remove this guest">&times;</button>';
-    row.querySelector('.rm').onclick = function(){ row.remove(); saveDraft(); };
+    row.querySelector('.rm').onclick = function(){ row.remove(); syncSeats(); saveDraft(); };
     if (name) { row.querySelector('.g-name').value = name; row.querySelector('.g-name').dataset.touched = '1'; }
     if (diet) row.querySelector('.g-diet').value = diet;
     guests.appendChild(row);
@@ -357,6 +399,7 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
   $('add-guest').onclick = function(){
     if (guests.querySelectorAll('.guest-row').length >= 12) return;
     guestRow().querySelector('.g-name').focus();
+    syncSections();
     saveDraft();
   };
 
@@ -377,6 +420,12 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
              : 'Replying for more than one person? Add everyone this reply is for, including yourself.');
     guests.querySelectorAll('.g-diet-wrap').forEach(function(w){ w.style.display = dec ? 'none' : ''; });
     $('add-guest').textContent = dec ? '+ Add another name' : '+ Add a guest';
+    var full = INVITED.length > 0 && guests.querySelectorAll('.guest-row').length >= INVITED.length;
+    $('add-guest').hidden = full;
+    $('party-ask').hidden = !full;
+    if (INVITED.length && !dec) $('party-note').textContent = INVITED.length > 1
+      ? 'Your invitation is for ' + INVITED.slice(0, -1).join(', ') + ' and ' + INVITED[INVITED.length - 1] + '. One person per line, with surnames please, and any dietary needs or allergies. Remove anyone who can\u2019t make it.'
+      : 'Your invitation is for ' + INVITED[0] + '. Please add your surname if it\u2019s missing, and any dietary needs or allergies.';
     $('transport-section').hidden = dec || EVE;
     $('seat-count').hidden = !(!dec && !EVE && transport() === 'yes');
     $('song-wrap').hidden = dec;
@@ -388,10 +437,15 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
   document.querySelectorAll('input[name="transport"]').forEach(function(r){
     r.addEventListener('change', function(){
       syncSections();
-      if (this.value === 'yes') $('seats').value = Math.max(1, partyNames().length || 1);
+      if (this.value === 'yes') { seatsTouched = false; syncSeats(); }
       saveDraft();
     });
   });
+
+  // Seats follow the number of people on this reply, so nobody's seat is counted twice
+  var seatsTouched = false;
+  function syncSeats(){ if (!seatsTouched) $('seats').value = Math.max(1, partyNames().length || 1); clearErr($('seats')); }
+  $('seats').addEventListener('input', function(){ seatsTouched = true; clearErr(this); });
 
   function partyNames(){
     return Array.from(guests.querySelectorAll('.g-name')).map(function(i){ return i.value.trim(); }).filter(Boolean);
@@ -403,8 +457,17 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
     if (first && !first.dataset.touched) first.value = this.value;
   });
   guests.addEventListener('input', function(e){
-    if (e.target.classList.contains('g-name')) { e.target.dataset.touched = '1'; clearErr($('party-section')); }
+    if (e.target.classList.contains('g-name')) { e.target.dataset.touched = '1'; clearErr($('party-section')); syncSeats(); }
   });
+  guests.addEventListener('focusout', function(e){
+    if (e.target.classList.contains('g-name') && splitRows()) partyMsg('We\u2019ve given each person their own line, so everyone\u2019s dietary needs are right.');
+  });
+  $('contact_name').addEventListener('blur', function(){
+    // Invitation said "Lauren"; they typed "Lauren Hill": complete the matching line
+    var full = this.value.trim(), f = full.split(' ')[0].toLowerCase();
+    if (full.indexOf(' ') > 0 && splitNames(full).length === 1) guests.querySelectorAll('.g-name').forEach(function(i){ if (i.value.trim().toLowerCase() === f) i.value = full; });
+  });
+  $('contact_name').addEventListener('blur', function(){ if (splitRows()) partyMsg('We\u2019ve given each person their own line, so everyone\u2019s dietary needs are right.'); });
 
   // ── Recognise names on the guest list ──
   var lookupTimer = null, lastLookup = '';
@@ -523,6 +586,8 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
 
   // ── Start-up: returning guest, saved draft, or fresh form ──
   var sent = load(SENT_KEY), draft = load(DRAFT_KEY);
+  // Ignore a draft that was never really started
+  if (draft && !draft.email && !draft.attending && !draft.phone && !draft.message && !draft.song_request) draft = null;
   function showReturning(s){
     var d = s.data, when = new Date(s.at);
     $('rt-name').textContent = (d.contact_name || '').split(' ')[0] || 'again';
@@ -539,8 +604,12 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
   } else {
     var preName = (new URLSearchParams(location.search).get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 100);
     if (preName) $('contact_name').value = preName;
-    guestRow(preName || null);
-    if (preName) guests.querySelector('.g-name').dataset.touched = '';
+    if (!preName && INVITED.length && INVITED[0].indexOf(' ') > 0) { preName = INVITED[0]; $('contact_name').value = preName; }
+    if (INVITED.length) INVITED.forEach(function(n){ guestRow(n); });
+    else {
+      guestRow(preName || null);
+      if (preName) guests.querySelector('.g-name').dataset.touched = '';
+    }
     syncSections();
   }
 
@@ -551,12 +620,20 @@ input[type="number"]:focus { border-bottom-color: var(--brass); }
     document.querySelectorAll('.f-err').forEach(function(e){ e.remove(); });
     document.querySelectorAll('.has-err').forEach(function(e){ e.classList.remove('has-err'); });
 
+    // Two names in one box would be counted as one person: split them and let the guest check
+    if (splitRows()) {
+      partyMsg('We\u2019ve given each person their own line. Please check the names and dietary needs, then send again.');
+      $('party-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    partyMsg('');
     var d = collect(), first = null;
     function fail(el, text){ setErr(el, text); if (!first) first = el; }
     if (!d.contact_name) fail($('contact_name'), 'Please add your name.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) fail($('email'), 'Please add a valid email, so we can reach you.');
     if (!d.attending) fail($('att-field'), 'Please let us know if you can join us.');
     else if (!d.party_members.length) fail($('add-guest'), d.attending === 'declines' ? 'Please add at least one name.' : 'Please add at least one guest name.');
+    if (d.transport_seats > d.party_members.length && d.party_members.length) fail($('seats'), 'That\u2019s more seats than people on this reply. Add the other person above, or lower the number.');
     if (first) {
       msg.textContent = 'A couple of things to check above.';
       first.scrollIntoView({ behavior: 'smooth', block: 'center' });

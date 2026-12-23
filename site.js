@@ -42,13 +42,13 @@
 
   /* ── Chapter mark: page position, like a printed book ── */
   var CHAPTERS = { '/': 'I', '/our-story': 'II', '/the-day': 'III', '/travel': 'IV',
-    '/accommodation': 'V', '/rsvp': 'VI', '/photos': 'VII', '/faqs': 'VIII' };
+    '/accommodation': 'V', '/weekend': 'VI', '/rsvp': 'VII', '/photos': 'VIII', '/faqs': 'IX' };
   var path = location.pathname.replace(/\/$/, '') || '/';
   var num = CHAPTERS[path];
   if (num) {
     var ch = document.createElement('div');
     ch.id = 'chapter-mark';
-    ch.textContent = num + ' / VIII';
+    ch.textContent = num + ' / IX';
     document.body.appendChild(ch);
   }
 
@@ -80,26 +80,8 @@
     var WEDDING_START = new Date('2027-06-26T00:00:00+01:00');
     var DAY_END = new Date('2027-06-27T02:00:00+01:00');
     var REVEAL_AT = new Date('2027-06-27T09:00:00+01:00');
-    var n = new Date();
-
-    var SCHEDULE = [
-      ['2027-06-26T12:00:00+01:00', 'The ceremony is happening now'],
-      ['2027-06-26T13:00:00+01:00', 'Photographs at the church'],
-      ['2027-06-26T13:30:00+01:00', 'Doors open at Manor House'],
-      ['2027-06-26T14:00:00+01:00', 'Drinks reception'],
-      ['2027-06-26T15:30:00+01:00', 'Guests are taking their seats'],
-      ['2027-06-26T15:45:00+01:00', 'Mr & Mrs have just been announced'],
-      ['2027-06-26T18:00:00+01:00', 'Speeches'],
-      ['2027-06-26T18:30:00+01:00', 'A short interval'],
-      ['2027-06-26T19:30:00+01:00', 'The evening has begun'],
-      ['2027-06-26T20:00:00+01:00', 'Cake cutting & first dance'],
-      ['2027-06-26T20:45:00+01:00', 'The band: first set'],
-      ['2027-06-26T21:30:00+01:00', 'Evening food'],
-      ['2027-06-26T22:15:00+01:00', 'The band: second set, then the DJ'],
-      ['2027-06-27T00:00:00+01:00', 'Last orders at the bar'],
-      ['2027-06-27T00:30:00+01:00', 'The bar has closed'],
-      ['2027-06-27T01:00:00+01:00', 'Carriages'],
-    ];
+    var n = LS_NOW();
+    var SCHEDULE = LS_SCHEDULE;
 
     var text = null, href = '/the-day';
 
@@ -114,7 +96,7 @@
       for (var i = 0; i < SCHEDULE.length; i++) {
         if (n >= new Date(SCHEDULE[i][0])) current = SCHEDULE[i][1];
       }
-      text = (current || 'The day has begun') + ' &middot; See the full schedule';
+      text = (current ? 'Now: ' + current.replace('&', '&amp;') : (LS_EVE ? 'See you from 7:30pm' : 'It&rsquo;s today! Ceremony at 12 noon')) + ' &middot; Full schedule';
       href = '/the-day';
     } else if (n < REVEAL_AT) {
       text = 'The reveal is almost here &middot; Add your last photos';
@@ -131,6 +113,27 @@
     }
   })();
 
+  /* ── On the day: the homepage becomes a "what's happening now" page ── */
+  (function(){
+    var el = document.getElementById('today');
+    if (!el) return;
+    var from = new Date('2027-06-26T00:00:00+01:00'), to = new Date('2027-06-27T02:00:00+01:00');
+    if (LS_NOW() < from || LS_NOW() >= to) return;
+    document.documentElement.classList.add('wedding-day');
+    document.title = 'Today! \u00b7 Lucie & Simon';
+    el.hidden = false;
+    function time(iso){ return new Date(iso).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/London' }).replace(/\s/g, ''); }
+    function safe(t){ return t.replace(/&/g, '&amp;'); }
+    function draw(){
+      var n = LS_NOW(), cur = null, next = null;
+      LS_SCHEDULE.forEach(function(x){ if (n >= new Date(x[0])) cur = x; else if (!next) next = x; });
+      document.getElementById('td-now').innerHTML = cur ? '<span>Happening now</span>' + safe(cur[1]) : '<span>It\u2019s today</span>' + (LS_EVE ? 'See you this evening' : 'See you at the church');
+      document.getElementById('td-next').innerHTML = next ? 'Next, at ' + time(next[0]) + ': ' + safe(next[1]) : 'Thank you for celebrating with us';
+      document.getElementById('td-church').hidden = LS_EVE || n >= new Date('2027-06-26T13:30:00+01:00');
+    }
+    draw(); setInterval(draw, 30000);
+  })();
+
   /* ── Scroll progress bar ── */
   var bar = document.createElement('div');
   bar.id = 'scroll-progress';
@@ -143,21 +146,55 @@
   document.addEventListener('scroll', progress, { passive: true });
   progress();
 
-  /* ── Phone menu: RSVP always one tap away, current page scrolled into view ── */
-  var navEl = document.querySelector('.nav');
-  if (navEl && path !== '/rsvp' && !navEl.querySelector('.nav-rsvp') && navEl.querySelector('.nav-links a[href="/rsvp"]')) {
-    var pill = document.createElement('a');
-    pill.className = 'nav-rsvp';
-    pill.href = '/rsvp';
-    pill.textContent = 'RSVP';
-    navEl.appendChild(pill);
+  /* ── Phone and tablet: a menu button on the left, RSVP on the right, full-screen menu ── */
+  var bar0 = document.querySelector('.nav, .topnav');
+  if (bar0) {
+    var home = bar0.classList.contains('topnav');
+    if (path !== '/rsvp') {
+      var pill = document.createElement('a');
+      pill.className = 'nav-rsvp'; pill.href = '/rsvp'; pill.textContent = 'RSVP';
+      bar0.appendChild(pill);
+    }
+    var mb = document.createElement('button');
+    mb.type = 'button'; mb.className = 'menu-btn';
+    mb.setAttribute('aria-expanded', 'false'); mb.setAttribute('aria-controls', 'site-menu');
+    mb.innerHTML = '<span class="mb-lines" aria-hidden="true"><i></i><i></i></span>Menu';
+    bar0.insertBefore(mb, bar0.firstChild);
+
+    var ITEMS = [['/', 'Home'], ['/our-story', 'Our Story'], ['/the-day', LS_EVE ? 'The Evening' : 'The Day'], ['/travel', 'Travel'],
+      ['/accommodation', 'Where to Stay'], ['/weekend', 'The Weekend'], ['/photos', 'Photos'], ['/faqs', 'FAQs']];
+    var mm = document.createElement('div');
+    mm.id = 'site-menu'; mm.hidden = true;
+    mm.setAttribute('role', 'dialog'); mm.setAttribute('aria-modal', 'true'); mm.setAttribute('aria-label', 'Menu');
+    mm.innerHTML = '<button type="button" class="menu-close" aria-label="Close menu">Close <span aria-hidden="true">&times;</span></button>' +
+      '<nav>' + ITEMS.map(function(i){ return '<a href="' + i[0] + '"' + (i[0] === path ? ' aria-current="page"' : '') + '>' + i[1] + '</a>'; }).join('') + '</nav>' +
+      '<a class="mm-rsvp" href="/rsvp">RSVP</a>';
+    document.body.appendChild(mm);
+    var openMenu = function(on){
+      mm.hidden = !on; mb.setAttribute('aria-expanded', String(on));
+      document.body.style.overflow = on ? 'hidden' : '';
+      (on ? mm.querySelector('.menu-close') : mb).focus({ preventScroll: true });
+    };
+    mb.addEventListener('click', function(){ openMenu(true); });
+    mm.querySelector('.menu-close').addEventListener('click', function(){ openMenu(false); });
+    document.addEventListener('keydown', function(e){
+      if (mm.hidden) return;
+      if (e.key === 'Escape') openMenu(false);
+      if (e.key === 'Tab') {
+        var f = mm.querySelectorAll('a, button'), first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    window.addEventListener('pageshow', function(e){ if (e.persisted && !mm.hidden) openMenu(false); });
+    window.matchMedia('(min-width: 961px)').addEventListener('change', function(e){ if (e.matches && !mm.hidden) openMenu(false); });
   }
 
   /* ── RSVP everywhere: a filled button in the menu, and a "replied" state once sent ── */
   function rsvpState(){
     var replied = false; try { replied = !!localStorage.getItem('ls_rsvp_sent'); } catch(e){}
     document.documentElement.classList.toggle('rsvp-replied', replied);
-    document.querySelectorAll('.nav-links a[href="/rsvp"], .topnav a[href="/rsvp"]').forEach(function(a){
+    document.querySelectorAll('.nav-links a[href="/rsvp"], .topnav > a[href="/rsvp"]:not(.nav-rsvp)').forEach(function(a){
       a.classList.add('menu-rsvp');
       a.innerHTML = replied ? 'RSVP &#10003;' : 'RSVP';
     });
@@ -165,17 +202,13 @@
     if (p) { p.innerHTML = replied ? 'Replied &#10003;' : 'RSVP'; p.setAttribute('aria-label', replied ? 'You have replied. View or change your RSVP' : 'RSVP'); }
     var hero = document.querySelector('main.page a.rsvp[href="/rsvp"]');
     if (hero) hero.innerHTML = replied ? 'Your RSVP &#10003;' : 'RSVP';
+    var mr = document.querySelector('.mm-rsvp');
+    if (mr) mr.innerHTML = replied ? 'You&rsquo;ve replied &#10003;' : 'RSVP';
     var card = document.querySelector('.plan-card[href="/rsvp"] .pc-t');
     if (card && replied) card.textContent = 'You\u2019ve replied. Change it any time.';
   }
   rsvpState();
   document.addEventListener('rsvp-sent', rsvpState);
-  var links = document.querySelector('.nav-links');
-  var active = links && links.querySelector('a.active');
-  if (links && active && links.scrollWidth > links.clientWidth) {
-    links.scrollLeft += active.getBoundingClientRect().left - links.getBoundingClientRect().left - (links.clientWidth - active.offsetWidth) / 2;
-  }
-
   /* ── Nav scroll state ── */
   var nav = document.querySelector('.nav');
   if (nav) {
@@ -195,7 +228,7 @@
       if (!a) return;
       var href = a.getAttribute('href') || '';
       if (a.target === '_blank' || href.startsWith('#') || href.startsWith('http') ||
-          href.startsWith('mailto:') || href.startsWith('tel:') || href.endsWith('.ics') ||
+          href.startsWith('mailto:') || href.startsWith('tel:') || href.endsWith('.ics') || a.hasAttribute('download') ||
           e.metaKey || e.ctrlKey) return;
       e.preventDefault();
       document.body.classList.add('page-exit');

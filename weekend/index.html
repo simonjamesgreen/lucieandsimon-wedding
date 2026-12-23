@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/head.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Make a Weekend of It · Lucie & Simon</title>
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -67,6 +68,7 @@
     <a href="/the-day">The Day</a>
     <a href="/travel">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend" class="active">Weekend</a>
     <a href="/rsvp">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>
@@ -79,6 +81,8 @@
   <p class="intro">Lucie grew up in this valley, so this isn&rsquo;t a tourist list. It&rsquo;s where she actually takes people. If you can make a long weekend of it, the Holme Valley is one of the loveliest corners of England in late June.</p>
 </header>
 
+<figure class="page-photo"><img src="/images/church-tower.webp" alt="St Mary&rsquo;s Church at the top of the cobbles in Honley" width="991" height="1600" style="object-position:50% 12%;"><figcaption>St Mary&rsquo;s, at the top of the cobbles in Honley</figcaption></figure>
+
 <div class="wk-day">
   <span class="roman">Fri</span>
   <h2>Settle in, <em>walk it off</em></h2>
@@ -90,16 +94,19 @@
       <span class="wk-tag">The walk</span>
       <h3>Digley &amp; Bilberry Reservoirs</h3>
       <p>An easy loop above Holmfirth with proper Pennine views: the reservoirs, the moor, and on a clear evening, one of the best sunsets in the valley.</p>
+      <a class="wk-map" href="https://maps.google.com/?q=Digley+Reservoir+Holmfirth" target="_blank" rel="noopener" aria-label="Map of Digley &amp; Bilberry Reservoirs">Map</a>
     </div>
     <div class="wk-card">
       <span class="wk-tag">Dinner</span>
       <h3>Devour</h3>
       <p>A converted mill on the River Holme, all riverside garden and warm Italian cooking. It&rsquo;s the kind of place with real personality rather than a generic hotel restaurant. A properly good first-night dinner.</p>
+      <a class="wk-map" href="https://maps.google.com/?q=Devour+Holmfirth" target="_blank" rel="noopener" aria-label="Map of Devour">Map</a>
     </div>
     <div class="wk-card">
       <span class="wk-tag">Nightcap</span>
       <h3>Nowhere Kitchen &amp; Brewery</h3>
       <p>A working brewery right in the centre of Holmfirth, in a beautifully refurbished 200-year-old building with balconies over the river. Good beer, good atmosphere, no pretence.</p>
+      <a class="wk-map" href="https://maps.google.com/?q=Nowhere+Kitchen+Brewery+Holmfirth" target="_blank" rel="noopener" aria-label="Map of Nowhere Kitchen &amp; Brewery">Map</a>
     </div>
   </div>
 </div>
@@ -107,7 +114,7 @@
 <div class="wk-day">
   <span class="roman">Sat</span>
   <h2>The main <em>event</em></h2>
-  <p class="wk-sub">Ceremony at noon, Manor House from half one. See <a href="/the-day" style="color:var(--brass);border-bottom:1px solid var(--brass);">The Day</a> for the full running order.</p>
+  <p class="wk-sub"><span class="day-only">Ceremony at noon, Manor House from half one.</span><span class="eve-only">Join us at Manor House from half past seven.</span> See <a href="/the-day" style="color:var(--brass);border-bottom:1px solid var(--brass);">The Day</a> for the full running order.</p>
 </div>
 
 <div class="wk-day">
@@ -121,16 +128,19 @@
       <span class="wk-tag">Breakfast</span>
       <h3>Holme Coffee House</h3>
       <p>Tucked beside the river in the middle of town, with locally roasted coffee, a proper breakfast and brunch menu, and dog-friendly (which, with two of our own, matters more than it should).</p>
+      <a class="wk-map" href="https://maps.google.com/?q=Holme+Coffee+House+Holmfirth" target="_blank" rel="noopener" aria-label="Map of Holme Coffee House">Map</a>
     </div>
     <div class="wk-card">
       <span class="wk-tag">A gentle wander</span>
       <h3>Holmfirth town</h3>
       <p>Cobbled streets, the river, and the famous Sid&rsquo;s Café from Last of the Summer Wine. A slow amble rather than a hike, ideal for a Sunday morning.</p>
+      <a class="wk-map" href="https://maps.google.com/?q=Holmfirth" target="_blank" rel="noopener" aria-label="Map of Holmfirth town">Map</a>
     </div>
     <div class="wk-card">
       <span class="wk-tag">One more view</span>
       <h3>Holme Moss</h3>
       <p>A short drive up onto the tops for the kind of view that explains why we chose to get married up here. Worth the detour before you head home.</p>
+      <a class="wk-map" href="https://maps.google.com/?q=Holme+Moss" target="_blank" rel="noopener" aria-label="Map of Holme Moss">Map</a>
     </div>
   </div>
 </div>
@@ -148,12 +158,13 @@
 <footer class="footer">
   <img src="/images/wax-seal.svg" alt="" aria-hidden="true" style="width:44px;height:44px;margin:0 auto 18px;display:block;">
   <p class="f-names">Lucie <span>&amp;</span> Simon</p>
-  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place">Honley &amp; Lindley</span></p>
+  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place"><span class="day-only">Honley &amp; Lindley</span><span class="eve-only">Manor House, Lindley</span></span></p>
   <nav class="f-nav">
     <a href="/our-story">Our Story</a>
     <a href="/the-day">The Day</a>
     <a href="/travel">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend">Weekend</a>
     <a href="/rsvp">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>

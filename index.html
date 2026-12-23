@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/head.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Lucie & Simon · 26 June 2027</title>
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -357,24 +358,35 @@ body.has-strip .topnav { top: 49px; }
   <a href="/the-day">The Day</a>
   <a href="/travel">Travel</a>
   <a href="/accommodation">Accommodation</a>
+  <a href="/weekend">Weekend</a>
   <a href="/rsvp">RSVP</a>
   <a href="/photos">Photos</a>
   <a href="/faqs">FAQs</a>
 </nav>
 
 <main class="page">
+  <figure class="hero-photo fade"><img src="/images/home-couple.webp" width="960" height="1200" alt="Lucie and Simon, smiling in sunglasses" fetchpriority="high"></figure>
+  <div class="hero-text">
   <p class="eyebrow fade">Together with their families</p>
 
   <div class="names-parallax">
     <h1 class="names fade">Lucie<span class="amp">&amp;</span>Simon</h1>
   </div>
 
-  <img src="/images/wax-seal.svg" alt="" class="hero-seal fade" aria-hidden="true">
-
-  <div class="rule fade" aria-hidden="true"></div>
-
   <p class="when fade">Saturday, 26th June 2027</p>
-  <p class="where fade">Honley &middot; Lindley &middot; West Yorkshire</p>
+  <p class="where fade"><span class="day-only">Honley &middot; Lindley &middot; West Yorkshire</span><span class="eve-only">From 7:30pm &middot; Manor House, Lindley</span></p>
+
+  <div id="today" class="today" hidden>
+    <p class="td-now" id="td-now"></p>
+    <p class="td-next" id="td-next"></p>
+    <div class="td-links">
+      <a id="td-church" href="https://maps.google.com/?q=St+Mary%27s+Church+Honley+HD9+6AH" target="_blank" rel="noopener">Directions to the church</a>
+      <a href="https://maps.google.com/?q=Manor+House+Lidget+Street+Lindley+Huddersfield+HD3+3JB" target="_blank" rel="noopener">Directions to Manor House</a>
+      <a href="/photos">Take a photo</a>
+      <a href="/the-day">Full schedule</a>
+      <a href="/travel#home">Taxis home</a>
+    </div>
+  </div>
 
   <div class="count fade" role="timer" aria-label="Countdown to the wedding">
     <div><b id="d">–</b><span>Days</span></div>
@@ -391,22 +403,23 @@ body.has-strip .topnav { top: 49px; }
   <p class="fade" id="photo-teaser" style="font-size:11px;letter-spacing:.16em;color:var(--ink-dim);margin-top:6px;min-height:14px;animation-delay:1.35s;"></p>
 
   <p class="fade" style="margin-top:6px;animation-delay:1.42s;">
-    <a href="/lucie-and-simon-wedding.ics" style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim);border-bottom:1px solid var(--brass-line);padding-bottom:2px;">Apple Calendar</a>
+    <a id="cal-apple" href="/lucie-and-simon-wedding.ics" style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim);border-bottom:1px solid var(--brass-line);padding-bottom:2px;">Apple Calendar</a>
     <span style="color:var(--brass-line);padding:0 10px;">·</span>
-    <a href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Lucie+%26+Simon%27s+Wedding&dates=20270626T104500Z/20270627T000000Z&location=St+Mary%27s+Church,+Honley+HD9+6AH&details=Ceremony+12+noon,+St+Mary%27s+Church,+Honley.+Reception+from+1:30pm,+Manor+House,+Lindley.+https://lucieandsimon.wedding" target="_blank" rel="noopener" style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim);border-bottom:1px solid var(--brass-line);padding-bottom:2px;">Google Calendar</a>
+    <a id="cal-google" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Lucie+%26+Simon%27s+Wedding&dates=20270626T104500Z/20270627T000000Z&location=St+Mary%27s+Church,+Honley+HD9+6AH&details=Ceremony+12+noon,+St+Mary%27s+Church,+Honley.+Reception+from+1:30pm,+Manor+House,+Lindley.+https://lucieandsimon.wedding" target="_blank" rel="noopener" style="font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--ink-dim);border-bottom:1px solid var(--brass-line);padding-bottom:2px;">Google Calendar</a>
   </p>
 
-  <p class="foot fade">St Mary&rsquo;s Church &middot; Manor House Lindley</p>
+  </div>
 </main>
 
 <section class="plan" aria-label="Plan your visit">
-  <a class="plan-card" href="/the-day"><span class="pc-k">The Day</span><span class="pc-t">Noon in Honley, dancing until one</span><span class="pc-a" aria-hidden="true">&rarr;</span></a>
+  <a class="plan-card" href="/the-day"><span class="pc-k"><span class="day-only">The Day</span><span class="eve-only">The Evening</span></span><span class="pc-t"><span class="day-only">Noon in Honley, dancing until one</span><span class="eve-only">From half past seven, dancing until one</span></span><span class="pc-a" aria-hidden="true">&rarr;</span></a>
   <a class="plan-card" href="/travel"><span class="pc-k">Travel</span><span class="pc-t">Trains, parking &amp; taxis home</span><span class="pc-a" aria-hidden="true">&rarr;</span></a>
   <a class="plan-card" href="/accommodation"><span class="pc-k">Where to stay</span><span class="pc-t">Nine places nearby, from £45</span><span class="pc-a" aria-hidden="true">&rarr;</span></a>
+  <a class="plan-card" href="/weekend"><span class="pc-k">The weekend</span><span class="pc-t">Walks, dinners &amp; a slow Sunday</span><span class="pc-a" aria-hidden="true">&rarr;</span></a>
   <a class="plan-card dark" href="/rsvp"><span class="pc-k">RSVP</span><span class="pc-t">Kindly reply by 1 April 2027</span><span class="pc-a" aria-hidden="true">&rarr;</span></a>
 </section>
 
-<section class="numbers-strip">
+<section class="numbers-strip day-only">
   <div class="ns-item"><b>3<sup>yrs</sup></b><span>Since New York</span></div>
   <div class="ns-item"><b>20<sup>min</sup></b><span>Between venues</span></div>
   <div class="ns-item"><b>4<sup>courses</sup></b><span>Wedding breakfast</span></div>
@@ -415,33 +428,18 @@ body.has-strip .topnav { top: 49px; }
 
 <script>
 (function(){
-  var t = new Date('2027-06-26T12:00:00+01:00');
-
-  // ── Wedding-day mode ──
-  var now = new Date();
-  var dayStart = new Date('2027-06-26T00:00:00+01:00');
-  var dayEnd = new Date('2027-06-27T02:00:00+01:00');
-  if (now >= dayStart && now < dayEnd) {
-    document.title = 'Today! \u00b7 Lucie & Simon';
-    var countEl = document.querySelector('.count');
-    if (countEl) {
-      countEl.outerHTML =
-        '<div class="fade" style="margin:clamp(30px,5vh,52px) 0;animation-delay:1s;">' +
-        '<p style="font-family:var(--serif);font-style:italic;font-size:clamp(28px,4.5vw,44px);color:var(--brass);">It&rsquo;s today.</p>' +
-        '<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:26px;">' +
-        '<a href="/the-day" class="rsvp" style="animation:none;opacity:1;transform:none;">What&rsquo;s happening now</a>' +
-        '<a href="/photos" class="rsvp" style="animation:none;opacity:1;transform:none;background:transparent;color:var(--ink);border:1px solid var(--ink);">Add your photos</a>' +
-        '</div></div>';
-      var rsvpBtn = document.querySelector('a.rsvp.fade');
-      if (rsvpBtn) rsvpBtn.style.display = 'none';
-      var ticker = document.getElementById('ticker');
-      if (ticker) ticker.style.display = 'none';
-    }
-    return; // no countdown needed today
+  var t = new Date(LS_EVE ? '2027-06-26T19:30:00+01:00' : '2027-06-26T12:00:00+01:00');
+  if (LS_EVE) {
+    document.getElementById('cal-apple').href = '/lucie-and-simon-evening.ics';
+    document.getElementById('cal-google').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=' + encodeURIComponent("Lucie & Simon's Wedding: Evening Celebration") +
+      '&dates=20270626T183000Z/20270627T000000Z&location=' + encodeURIComponent('Manor House, Lidget Street, Lindley, Huddersfield HD3 3JB') + '&details=' + encodeURIComponent('From 7:30pm. https://lucieandsimon.wedding');
   }
+  // On the day itself, site.js turns this page into "what's happening now"
+  var now = LS_NOW();
+  if (now >= new Date('2027-06-26T00:00:00+01:00') && now < new Date('2027-06-27T02:00:00+01:00')) return;
 
   function tick(){
-    var n = new Date(), diff = t - n;
+    var n = LS_NOW(), diff = t - n;
     if (diff < 0) diff = 0;
     var dd = Math.floor(diff/864e5);
     document.getElementById('d').textContent = dd;

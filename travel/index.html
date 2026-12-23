@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<script src="/head.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Travel · Lucie & Simon</title>
 <link rel="icon" type="image/png" href="/favicon.png">
@@ -375,6 +376,7 @@
     <a href="/the-day">The Day</a>
     <a href="/travel" class="active">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend">Weekend</a>
     <a href="/rsvp">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>
@@ -383,15 +385,15 @@
 
 <header class="tr-head">
   <span class="eyebrow">Travel</span>
-  <h1>Noon in Honley.<br>Half past one <em>in Lindley.</em></h1>
-  <p class="intro">Two venues, one valley, twenty minutes between them. Everything you need to plan the journey, from wherever you&rsquo;re starting.</p>
+  <h1><span class="day-only">Noon in Honley.<br>Half past one <em>in Lindley.</em></span><span class="eve-only">Half past seven <em>in Lindley.</em></span></h1>
+  <p class="intro"><span class="day-only">Two venues, one valley, twenty minutes between them.</span><span class="eve-only">The evening celebration is at Manor House.</span> Everything you need to plan the journey, from wherever you&rsquo;re starting.</p>
   <p id="wx" style="display:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-top:22px;"></p>
   <p id="sunset" style="display:none;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-dim);margin-top:8px;"></p>
 </header>
 
 <div class="route">
   <div class="route-grid">
-    <div class="stop wide">
+    <div class="stop wide day-only">
       <span class="s-num"><em>I.</em></span>
       <img src="/images/church-village.webp" alt="St Mary’s Church tower above Honley village street" loading="lazy" decoding="async">
       <div class="s-info">
@@ -406,10 +408,10 @@
     </div>
 
     <div class="stop wider">
-      <span class="s-num"><em>II.</em></span>
+      <span class="s-num day-only"><em>II.</em></span>
       <img src="/images/manor-house.webp" alt="Manor House Lindley, Georgian front and gates" loading="lazy" decoding="async">
       <div class="s-info">
-        <span class="s-tag">The reception · from 1:30 pm</span>
+        <span class="s-tag"><span class="day-only">The reception · from 1:30 pm</span><span class="eve-only">The evening · from 7:30 pm</span></span>
         <h2>Manor House, Lindley</h2>
         <p class="s-addr">Lidget Street, Lindley HD3 3JB · parking on site</p>
         <div class="s-links">
@@ -420,7 +422,7 @@
     </div>
   </div>
 
-  <div class="route-leg" aria-label="Twenty minutes between the venues, with coaches provided">
+  <div class="route-leg day-only" aria-label="Twenty minutes between the venues, with coaches provided">
     <span class="rl-line"></span>
     <span class="rl-time">20 minutes</span>
     <span class="rl-note">over the hill, coaches provided</span>
@@ -440,7 +442,7 @@
 
 <div class="tr-modes">
 
-  <div class="mode">
+  <div class="mode day-only">
     <h3>By <em>coach</em></h3>
     <div class="m-body">
       <p><strong>We&rsquo;re running coaches from the church to Manor House.</strong> They leave St Mary&rsquo;s straight after the ceremony, so there&rsquo;s no driving or parking to worry about between venues. We recommend them.</p>
@@ -451,7 +453,7 @@
   <div class="mode">
     <h3>By <em>rail</em></h3>
     <div class="m-body">
-      <p><strong>Huddersfield is the station.</strong> There&rsquo;s no direct train from London: take LNER from King&rsquo;s Cross and change at Wakefield Westgate or Leeds, around 2¾ hours in total. From the station it&rsquo;s a 10 to 15-minute taxi to either venue.</p>
+      <p><strong>Huddersfield is the station.</strong> There&rsquo;s no direct train from London: take LNER from King&rsquo;s Cross and change at Wakefield Westgate or Leeds, around 2¾ hours in total. From the station it&rsquo;s a 10 to 15-minute taxi to <span class="day-only">either venue</span><span class="eve-only">Manor House</span>.</p>
       <p>Advance tickets are dramatically cheaper, so book as soon as your plans firm up.</p>
     </div>
   </div>
@@ -459,12 +461,12 @@
   <div class="mode">
     <h3>By <em>car</em></h3>
     <div class="m-body">
-      <p>The valley sits just off the M62 at junction 24 for Lindley. Manor House has parking on site, and cars can stay overnight if you&rsquo;re taxiing home. Parking in Honley village is limited, so share lifts to the church where you can.</p>
+      <p>The valley sits just off the M62 at junction 24 for Lindley. Manor House has parking on site, and cars can stay overnight if you&rsquo;re taxiing home.<span class="day-only"> Parking in Honley village is limited, so share lifts to the church where you can.</span></p>
       <p>If you plan to drink (and we&rsquo;d encourage it), please don&rsquo;t drive.</p>
     </div>
   </div>
 
-  <div class="mode">
+  <div class="mode" id="home">
     <h3>Getting <em>home</em></h3>
     <div class="m-body">
       <p><strong>Getting a ride is easy.</strong> There are plenty of Ubers and local taxis in the area, including at 1am. To lock in your ride, <strong>Uber Reserve</strong> lets you pre-book in the app.</p>
@@ -513,20 +515,6 @@
 })();
 </script>
 
-<div class="tr-maps">
-  <span class="t-label">Pin them now</span>
-  <div class="maps-pair">
-    <div class="mp">
-      <iframe src="https://maps.google.com/maps?q=St%20Mary%27s%20Church%2C%20Church%20Street%2C%20Honley%2C%20Holmfirth%20HD9%206AH&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of St Mary’s Church, Honley"></iframe>
-      <div class="mp-cap"><span>St Mary&rsquo;s, Honley</span><a href="https://maps.google.com/?q=St+Mary%27s+Church+Honley+HD9+6AH" target="_blank" rel="noopener">Directions</a></div>
-    </div>
-    <div class="mp">
-      <iframe src="https://maps.google.com/maps?q=Manor%20House%2C%20Lidget%20Street%2C%20Lindley%2C%20Huddersfield%20HD3%203JB&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map of Manor House, Lindley"></iframe>
-      <div class="mp-cap"><span>Manor House, Lindley</span><a href="https://maps.google.com/?q=Manor+House+Lidget+Street+Lindley+Huddersfield+HD3+3JB" target="_blank" rel="noopener">Directions</a></div>
-    </div>
-  </div>
-</div>
-
 <section class="next-block">
   <span class="eyebrow">Next</span>
   <h2>Where to stay, from a two-minute walk<br>to countryside inns.</h2>
@@ -536,12 +524,13 @@
 <footer class="footer">
   <img src="/images/wax-seal.svg" alt="" aria-hidden="true" style="width:44px;height:44px;margin:0 auto 18px;display:block;">
   <p class="f-names">Lucie <span>&amp;</span> Simon</p>
-  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place">Honley &amp; Lindley</span></p>
+  <p class="f-date">Saturday 26 June 2027<span class="f-sep"> · </span><span class="f-place"><span class="day-only">Honley &amp; Lindley</span><span class="eve-only">Manor House, Lindley</span></span></p>
   <nav class="f-nav">
     <a href="/our-story">Our Story</a>
     <a href="/the-day">The Day</a>
     <a href="/travel">Travel</a>
     <a href="/accommodation">Accommodation</a>
+    <a href="/weekend">Weekend</a>
     <a href="/rsvp">RSVP</a>
     <a href="/photos">Photos</a>
     <a href="/faqs">FAQs</a>

@@ -143,6 +143,24 @@
 .inv-tag.whatsapp{color:#1F8A4C;border-color:rgba(31,138,76,.45)}
 .inv-tag.failed{color:#A33A2B;border-color:rgba(163,58,43,.45)}
 @media (max-width:520px){.inv-actions{grid-template-columns:1fr}}
+.rem-box{text-align:center;margin:0 0 24px}
+.rem-box .inv-btn{max-width:280px;margin:0 auto}
+#rem-panel{border:1px solid var(--brass-line);padding:18px 16px;margin-top:14px;text-align:left}
+#rem-panel p{font-size:14px;line-height:1.6;color:var(--ink-dim);margin-bottom:12px}
+.rem-l{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--brass-faint);font-size:15px;cursor:pointer}
+.rem-l input{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:#1D1B16}
+.rem-l small{display:block;font-size:12.5px;color:var(--ink-dim);word-break:break-word}
+.hh-act a{padding:4px 0;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--brass-ink,var(--brass));border-bottom:1px solid var(--brass-line)}
+.sup-h{font-family:var(--serif);font-weight:400;font-size:23px;margin:34px 0 10px}
+.sup-t{width:100%;border-collapse:collapse;font-size:15px}
+.sup-t td{padding:10px 4px;border-top:1px solid var(--brass-faint);vertical-align:top;line-height:1.5}
+.sup-t td:last-child{text-align:right;white-space:nowrap}
+.sup-t.sup-l td:last-child{text-align:left;white-space:normal}
+.sup-t b{font-weight:500}
+.sup-note{font-size:14px;color:var(--ink-dim);line-height:1.6}
+.sup-check{border:1px solid var(--brass);padding:16px;margin-top:20px}
+.sup-check li{margin:8px 0 0 18px;font-size:14.5px;line-height:1.55}
+@media print{.page-head,.stats,.toolbar,.sup-check,.no-print{display:none!important}}
 .hh-sum{text-align:center;font-size:14px;color:var(--ink-dim);margin-bottom:16px;line-height:1.7}
 .hh-sum strong{color:var(--brass-ink,var(--brass));font-weight:600}
 .hh-bar{justify-content:center;align-items:center}
@@ -192,6 +210,7 @@
       <button class="tab-btn" data-tab="rsvps" style="border-color:var(--brass);color:var(--brass);">RSVPs</button>
       <button class="tab-btn" data-tab="invites">Invitations</button>
       <button class="tab-btn" data-tab="guests">Guest list</button>
+      <button class="tab-btn" data-tab="supply">Suppliers</button>
       <button class="tab-btn" data-tab="photos">Photo wall</button>
       <button class="tab-btn" data-tab="gbook">Guestbook</button>
     </div>
@@ -233,9 +252,20 @@
         <button data-f="awaiting" class="hh-f">Awaiting</button>
         <button data-f="replied" class="hh-f">Replied</button>
       </div>
+      <div class="rem-box" id="rem-box">
+        <button type="button" class="inv-btn" id="rem-open">Send reminders</button>
+        <div id="rem-panel" hidden></div>
+      </div>
       <div id="hh-unmatched"></div>
       <div id="hh-rows"></div>
       <div id="hh-hidden"></div>
+    </div>
+    <div id="tab-supply" style="display:none;">
+      <div class="toolbar no-print" style="justify-content:center;">
+        <button id="sup-copy">Copy as text</button>
+        <button id="sup-print">Print or save PDF</button>
+      </div>
+      <div id="sup"></div>
     </div>
     <div id="tab-gbook" style="display:none;">
       <p style="font-size:13px;color:var(--ink-dim);text-align:center;margin-bottom:20px;">Tap any note to remove it from the wall.</p>
@@ -274,7 +304,7 @@
 
   function render() {
     var dayGuests = 0, eveGuests = 0, declines = 0, seats = 0;
-    data.forEach(function(r){
+    data.filter(function(r){ return !r._test; }).forEach(function(r){
       var n = (r.party_members || []).length;
       seats += (r.transport_seats || 0);
       if (r.attending === 'whole_day') dayGuests += n;
@@ -283,10 +313,10 @@
     });
 
     document.getElementById('stats').innerHTML =
-      '<div class="stat"><b>' + data.length + '</b><span>Responses</span></div>' +
+      '<div class="stat"><b>' + data.filter(function(r){ return !r._test; }).length + '</b><span>Responses</span></div>' +
       '<div class="stat"><b>' + dayGuests + '</b><span>Day guests</span></div>' +
       '<div class="stat"><b>' + declines + '</b><span>Declines</span></div>' +
-      '<div class="stat"><b>' + seats + '</b><span>Bus seats</span></div>';
+      '<div class="stat"><b>' + seats + '</b><span>Coach seats</span></div>';
 
     var dietary = [];
     var html = data.map(function(r){
@@ -295,7 +325,7 @@
         return '<li><b>' + esc(m.name) + '</b>' + (m.dietary ? ': <span>' + esc(m.dietary) + '</span>' : '') + '</li>';
       }).join('');
       return '<div class="rsvp-card">' +
-        '<div class="top"><h3>' + esc(r.contact_name) + '</h3>' +
+        '<div class="top"><h3>' + esc(r.contact_name) + (r._test ? ' <small style="font-family:var(--sans);font-size:12px;color:var(--ink-dim);">(not counted: you two)</small>' : '') + '</h3>' +
         '<span class="badge ' + r.attending + '">' + LABELS[r.attending] + '</span></div>' +
         '<p class="meta">' + esc(r.email) + (r.phone ? ' · ' + esc(r.phone) : '') +
         ' · ' + new Date(r.created_at).toLocaleDateString('en-GB', {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) + '</p>' +
@@ -320,6 +350,7 @@
       document.getElementById('login').style.display = 'none';
       document.getElementById('dash').style.display = 'block';
       render();
+      loadGuests();
     } catch(e) {
       document.getElementById('err').textContent = 'Wrong password.';
     }
@@ -330,7 +361,7 @@
   });
 
   document.getElementById('refresh').onclick = async function(){
-    data = await load(); render();
+    await loadGuests();
   };
 
   document.getElementById('csv').onclick = function(){
@@ -432,6 +463,7 @@
       body: JSON.stringify({ p_password: pw })
     });
     var rows = res.ok ? await res.json() : [];
+    rows = rows.filter(function(r){ return !r.is_reminder; });
     var em = rows.filter(function(r){ return r.channel === 'email' && r.status === 'sent'; }).length;
     var wa = rows.filter(function(r){ return r.channel === 'whatsapp'; }).length;
     document.getElementById('inv-count').textContent = rows.length ? (em + wa) + ' invitations sent \u00b7 ' + em + ' by email \u00b7 ' + wa + ' on WhatsApp' : 'No invitations sent yet.';
@@ -449,11 +481,12 @@
     b.onclick = function(){
       tabs.forEach(function(x){ x.style.borderColor=''; x.style.color=''; });
       b.style.borderColor = 'var(--brass)'; b.style.color = 'var(--brass)';
-      ['rsvps','invites','guests','photos','gbook'].forEach(function(t){
+      ['rsvps','invites','guests','supply','photos','gbook'].forEach(function(t){
         document.getElementById('tab-' + t).style.display = t === b.dataset.tab ? 'block' : 'none';
       });
       if (b.dataset.tab === 'invites') loadInvites();
       if (b.dataset.tab === 'guests') loadGuests();
+      if (b.dataset.tab === 'supply') loadGuests().then(renderSupply);
       if (b.dataset.tab === 'photos') loadModGallery();
       if (b.dataset.tab === 'gbook') loadGuestbookAdmin();
     };
@@ -524,6 +557,7 @@
         h = map[key] = { key: key, name: inv.name, emails: [], channels: {}, first: inv.created_at, last: inv.created_at, replies: [] };
         h.people = hhSplit(inv.name).map(hhPerson);
       }
+      if (inv.is_reminder) { if (inv.status !== 'failed') h.reminded = inv.created_at; return; }
       h.name = inv.name;
       h.last = inv.created_at;
       if (inv.email && inv.status !== 'failed' && h.emails.indexOf(inv.email) < 0) h.emails.push(inv.email);
@@ -554,6 +588,7 @@
         cands.sort(function(a, b){ return b.s - a.s; });
         if (cands.length && (cands.length === 1 || cands[0].s > cands[1].s)) { target = cands[0].h; how = 'name'; }
       }
+      r._test = !!(target && target.hidden);
       if (target) { if (!target.hidden) target.replies.push({ r: r, how: how }); }
       else hhUnmatched.push({ r: r, sugg: cands.slice(0, 4).map(function(c){ return c.h; }) });
     });
@@ -588,6 +623,7 @@
     } catch(e) { document.getElementById('hh-sum').textContent = 'Couldn\u2019t load the guest list. Please refresh.'; return; }
     hhBuild();
     renderGuests();
+    render();
   }
 
   async function hhSave(key, change){
@@ -598,6 +634,94 @@
       await hhRpc('save_household_note', { p_key: key, p_hidden: n.hidden, p_manual_replied: n.manual_replied, p_linked_emails: n.linked_emails, p_not_emails: n.not_emails });
     } catch(e) { alert(e.message); loadGuests(); }
   }
+
+  // ── Reminders ──
+  function hhLink(h){ return SITE + '/invite?to=' + encodeURIComponent(h.name) + (h.evening ? '&e=1' : ''); }
+  function remWa(h){
+    return 'https://wa.me/?text=' + encodeURIComponent('Hi ' + invGreeting(h.name) + ',\n\nWe\u2019re finalising numbers for ' + (h.evening ? 'our evening celebration' : 'our wedding') +
+      ' on Saturday 26th June and would love to know if you can make it. You can reply here in a minute:\n\n' + hhLink(h) + '\n\nLove, Lucie & Simon');
+  }
+  function remSend(h, to){
+    return fetch(FN, { method: 'POST', keepalive: !to, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw, name: h.name, to: to, action: to ? 'email' : 'whatsapp', type: h.evening ? 'evening' : 'day', reminder: true }) });
+  }
+  function remFind(k){ return hhList.filter(function(h){ return h.key === k; })[0]; }
+  document.getElementById('tab-guests').addEventListener('click', function(ev){
+    var a = ev.target.closest('a[data-rem]'); if (!a) return;
+    var h = remFind(a.dataset.rem); if (h) remSend(h).then(function(){ setTimeout(loadGuests, 700); }).catch(function(){});
+  });
+  document.getElementById('rem-open').onclick = function(){
+    var p = document.getElementById('rem-panel');
+    if (!p.hidden) { p.hidden = true; return; }
+    var wait = hhList.filter(function(h){ return !h.hidden && !h.replied; });
+    var em = wait.filter(function(h){ return h.emails.length; }), wa = wait.length - em.length;
+    var recent = function(h){ return h.reminded && (new Date() - new Date(h.reminded)) < 7 * 864e5; };
+    p.hidden = false;
+    if (!em.length) { p.innerHTML = '<p>Nobody with an email address is still to reply.' + (wa ? ' Use \u201cRemind on WhatsApp\u201d next to each of the other ' + wa + '.' : '') + '</p>'; return; }
+    p.innerHTML = '<p>These households haven\u2019t replied and were invited by email. Untick anyone you\u2019d rather leave. Anyone reminded in the last week starts unticked.' +
+      (wa ? ' Another ' + wa + ' were invited on WhatsApp only: use \u201cRemind on WhatsApp\u201d next to their name below.' : '') + '</p>' +
+      em.map(function(h){ return '<label class="rem-l"><input type="checkbox" value="' + esc(h.key) + '"' + (recent(h) ? '' : ' checked') + '><span>' + esc(h.name) + '<small>' + esc(h.emails.join(', ')) + (h.reminded ? ' \u00b7 reminded ' + hhWhen(h.reminded) : '') + '</small></span></label>'; }).join('') +
+      '<button type="button" class="inv-btn primary" id="rem-go" style="width:100%;max-width:none;margin-top:14px;"></button><p id="rem-msg" role="status" style="margin:12px 0 0;text-align:center;"></p>';
+    var go = document.getElementById('rem-go');
+    var picked = function(){ return Array.from(p.querySelectorAll('input:checked')).map(function(i){ return remFind(i.value); }).filter(Boolean); };
+    var label = function(){ var n = picked().length; go.textContent = n ? 'Email ' + n + ' reminder' + (n === 1 ? '' : 's') : 'Nobody ticked'; go.disabled = !n; };
+    p.querySelectorAll('input').forEach(function(i){ i.onchange = label; }); label();
+    go.onclick = async function(){
+      var list = picked(); if (!list.length || !confirm('Email a reminder to ' + list.length + ' household' + (list.length === 1 ? '' : 's') + ' now?')) return;
+      go.disabled = true; var ok = 0, bad = [];
+      for (var i = 0; i < list.length; i++) {
+        document.getElementById('rem-msg').textContent = 'Sending ' + (i + 1) + ' of ' + list.length + '\u2026';
+        for (var j = 0; j < list[i].emails.length; j++) {
+          try { var r = await remSend(list[i], list[i].emails[j]); if (!r.ok) throw 0; ok++; } catch(e) { bad.push(list[i].emails[j]); }
+          await new Promise(function(z){ setTimeout(z, 600); });
+        }
+      }
+      await loadGuests();
+      document.getElementById('rem-msg').textContent = ok + ' sent \u2713' + (bad.length ? ' \u00b7 not sent: ' + bad.join(', ') : '');
+    };
+  };
+
+  // ── Supplier summary ──
+  function noDiet(d){ return !d || /^(none|no|nope|nil|n\/?a|nothing|-)[.! ]*$/i.test(d.trim()); }
+  function supply(){
+    var S = { day: [], eve: [], diet: [], seats: 0, coach: [], decl: 0, checks: [] };
+    data.filter(function(r){ return !r._test; }).forEach(function(r){
+      var m = (r.party_members || []).filter(function(x){ return x && x.name; });
+      if (r.attending === 'declines') { S.decl += m.length || 1; return; }
+      m.forEach(function(x){
+        (r.attending === 'whole_day' ? S.day : S.eve).push(x.name);
+        if (!noDiet(x.dietary)) S.diet.push([x.name + (r.attending === 'evening_only' ? ' (evening)' : ''), x.dietary]);
+        if (hhSplit(x.name).length > 1) S.checks.push('\u201c' + x.name + '\u201d looks like two people on one line, so counts as one.');
+      });
+      if (r.transport_seats) { S.seats += r.transport_seats; S.coach.push([r.contact_name, r.transport_seats]); }
+      if (/\?/.test(r.message || '')) S.checks.push(r.contact_name + ' asked: \u201c' + r.message + '\u201d');
+    });
+    hhList.filter(function(h){ return !h.hidden && h.replies.length; }).forEach(function(h){
+      var rs = h.replies.map(function(x){ return x.r; }).filter(function(r){ return r.attending !== 'declines'; });
+      var ppl = rs.reduce(function(t, r){ return t + (r.party_members || []).length; }, 0), st = rs.reduce(function(t, r){ return t + (r.transport_seats || 0); }, 0);
+      if (st > ppl) S.checks.push(h.name + ': ' + st + ' coach seats for ' + ppl + (ppl === 1 ? ' person' : ' people') + ', so perhaps ' + (st - ppl) + ' too many.');
+    });
+    S.wait = hhList.filter(function(h){ return !h.hidden && !h.replied; });
+    return S;
+  }
+  function renderSupply(){
+    var S = supply(), el = document.getElementById('sup'), waitN = S.wait.reduce(function(t, h){ return t + h.people.length; }, 0);
+    var tr = function(a, b){ return '<tr><td>' + a + '</td><td>' + b + '</td></tr>'; };
+    el.innerHTML = '<h2 class="sup-h" style="margin-top:10px;">Lucie &amp; Simon, Saturday 26 June 2027</h2><p class="sup-note">Numbers so far, as of ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) + '. About ' + waitN + ' invited people are still to reply.</p>' +
+      (S.checks.length ? '<div class="sup-check"><b>Worth checking first</b><ul>' + S.checks.map(function(c){ return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') +
+      '<h3 class="sup-h">Numbers</h3><table class="sup-t">' + tr('Whole-day guests', S.day.length) + tr('Lucie &amp; Simon', 2) + tr('<b>Wedding breakfast total</b>', '<b>' + (S.day.length + 2) + '</b>') + tr('Extra evening guests', S.eve.length) + tr('<b>Evening total</b>', '<b>' + (S.day.length + S.eve.length + 2) + '</b>') + '</table>' +
+      '<h3 class="sup-h">Dietary needs (' + S.diet.length + ')</h3><table class="sup-t sup-l">' + (S.diet.length ? S.diet.map(function(d){ return tr(esc(d[0]), esc(d[1])); }).join('') : tr('None so far', '')) + '</table>' +
+      '<h3 class="sup-h">Coach, St Mary\u2019s to Manor House</h3><table class="sup-t">' + tr('<b>Seats requested</b>', '<b>' + S.seats + '</b>') + S.coach.map(function(c){ return tr(esc(c[0]), c[1]); }).join('') + '</table>' +
+      '<h3 class="sup-h">Whole-day guest names</h3><p class="sup-note">' + S.day.slice().sort().map(esc).join(', ') + '</p>' +
+      (S.eve.length ? '<h3 class="sup-h">Evening guest names</h3><p class="sup-note">' + S.eve.slice().sort().map(esc).join(', ') + '</p>' : '');
+  }
+  document.getElementById('sup-print').onclick = function(){ window.print(); };
+  document.getElementById('sup-copy').onclick = function(){
+    var S = supply(), b = this;
+    var t = 'Lucie & Simon, Saturday 26 June 2027\nNumbers as of ' + new Date().toLocaleDateString('en-GB') + '\n\nWedding breakfast total (including Lucie & Simon): ' + (S.day.length + 2) + '\nEvening total: ' + (S.day.length + S.eve.length + 2) + '\nCoach seats requested: ' + S.seats +
+      '\n\nDietary needs:\n' + (S.diet.map(function(d){ return '- ' + d[0] + ': ' + d[1]; }).join('\n') || '- None so far');
+    navigator.clipboard.writeText(t).then(function(){ b.textContent = 'Copied \u2713'; setTimeout(function(){ b.textContent = 'Copy as text'; }, 1800); });
+  };
 
   function hhWhen(d){ return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
   function hhPeopleCount(h){ return h.people.length; }
@@ -666,10 +790,11 @@
         if (x.how !== 'email' && x.r.email) act += '<button data-act="notthem" data-k="' + esc(h.key) + '" data-e="' + esc(x.r.email.toLowerCase()) + '">Not them</button>';
       });
       if (h.manual) { note += '<div class="hh-note">Marked as replied by you</div>'; act += '<button data-act="unmark" data-k="' + esc(h.key) + '">Undo</button>'; }
+      if (!h.replied) act += '<a data-rem="' + esc(h.key) + '" target="_blank" rel="noopener" href="' + esc(remWa(h)) + '">Remind on WhatsApp</a>';
       if (!h.replied) act += '<button data-act="mark" data-k="' + esc(h.key) + '">Mark as replied</button>';
       act += '<button data-act="hide" data-k="' + esc(h.key) + '">Remove from list</button>';
       return '<div class="hh-row"><div class="hh-top"><div><div class="hh-nm">' + esc(h.name) + '</div>' +
-        '<div class="hh-sub">' + (h.evening ? '<span class="inv-tag evening" style="padding:2px 6px;margin-right:6px;">Evening</span>' : '') + ch.join(' + ') + ' \u00b7 sent ' + hhWhen(h.first) + (h.emails.length ? ' \u00b7 ' + esc(h.emails.join(', ')) : '') + '</div></div>' + badge + '</div>' +
+        '<div class="hh-sub">' + (h.evening ? '<span class="inv-tag evening" style="padding:2px 6px;margin-right:6px;">Evening</span>' : '') + ch.join(' + ') + ' \u00b7 sent ' + hhWhen(h.first) + (h.emails.length ? ' \u00b7 ' + esc(h.emails.join(', ')) : '') + (h.reminded ? ' \u00b7 reminded ' + hhWhen(h.reminded) : '') + '</div></div>' + badge + '</div>' +
         note + '<div class="hh-act">' + act + '</div></div>';
     }).join('') : '<p style="text-align:center;color:var(--ink-dim);padding:30px 0;">' + (hhList.length ? 'Nobody here.' : 'No invitations sent yet.') + '</p>';
 
