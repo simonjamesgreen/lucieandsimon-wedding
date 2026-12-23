@@ -21,4 +21,8 @@
     });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
   els.forEach(function(el){ io.observe(el); });
+  // Show everything before printing or saving as PDF
+  window.addEventListener('beforeprint', function(){
+    els.forEach(function(el){ el.style.transition = 'none'; el.style.opacity = '1'; el.style.transform = 'none'; io.unobserve(el); });
+  });
 })();

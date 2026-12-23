@@ -693,3 +693,11 @@ body.page-exit { opacity: 0; transition: opacity .26s ease; }
   a { text-decoration: none; color: inherit; }
 }
 @media print { .no-print { display: none !important; } }
+/* Scroll-in animations must never hide content on paper */
+@media print {
+  .info-row, .order-row, .order-part, .photo-pair, .photo-full, .hotel-card, .prose, .names-grid, .stamp,
+  .venue-map-block, .form-wrap, .route .stop, .route-leg, .tt, .mode, .fq-row, .wk-day, .wk-card {
+    opacity: 1 !important; transform: none !important; transition: none !important;
+  }
+  #print-order, #event-strip, .rsvp-pill, .page-num { display: none !important; }
+}
